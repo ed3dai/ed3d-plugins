@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -42,16 +43,54 @@ def list_skills(home, env):
             server.terminate()
 
 
+NATIVE_SKILLS = {
+    "ed3d-00-getting-started": {"getting-started"},
+    "ed3d-basic-agents": {"using-generic-agents", "doing-a-simple-two-stage-fanout"},
+    "ed3d-research-agents": {"investigating-a-codebase", "researching-on-the-internet"},
+    "ed3d-plan-and-execute": {
+        "asking-clarifying-questions", "brainstorming", "executing-an-implementation-plan",
+        "finishing-a-development-branch", "requesting-code-review", "starting-a-design-plan",
+        "starting-an-implementation-plan", "systematic-debugging", "test-driven-development",
+        "using-git-worktrees", "using-plan-and-execute", "verification-before-completion",
+        "writing-design-plans", "writing-implementation-plans",
+    },
+}
+
+
 class MarketplaceTest(unittest.TestCase):
+    def test_native_workflows(self):
+        available = set.union(*NATIVE_SKILLS.values())
+        for plugin, names in NATIVE_SKILLS.items():
+            folder = ROOT / "plugins" / plugin
+            manifest = read_json(folder / ".codex-plugin/plugin.json")
+            self.assertEqual(manifest["skills"], "./codex-skills/")
+            base = folder / manifest["skills"]
+            self.assertEqual({p.parent.name for p in base.glob("*/SKILL.md")}, names)
+            for name in names:
+                with self.subTest(plugin=plugin, skill=name):
+                    path = base / name / "SKILL.md"
+                    body = path.read_text(encoding="utf-8")
+                    self.assertTrue(body.startswith(f"---\nname: {name}\ndescription: "))
+                    self.assertNotRegex(body, r"AskUserQuestion|TodoWrite|Task(Create|Update|List)|"
+                                              r"subagent_type|<invoke|CLAUDE_PLUGIN_ROOT|/ed3d-")
+                    for link in re.findall(r"\.\./[\w-]+/SKILL\.md", body):
+                        self.assertTrue((path.parent / link).is_file(), link)
+                    for ref in re.findall(r"\$([a-z][a-z-]+)", body):
+                        self.assertIn(ref, available)
+
     def test_install(self):
         market = read_json(ROOT / ".agents/plugins/marketplace.json")
         claude = read_json(ROOT / ".claude-plugin/marketplace.json")
         versions = {item["name"]: item["version"] for item in claude["plugins"]}
         entries = market["plugins"]
         self.assertEqual(market["name"], "ed3d-plugins")
-        self.assertEqual(len(entries), len({item["name"] for item in entries}))
+        catalog_names = {item["name"] for item in entries}
+        self.assertEqual(len(entries), len(catalog_names))
+        self.assertEqual(catalog_names, set(NATIVE_SKILLS) | {
+            "ed3d-house-style", "ed3d-playwright", "ed3d-extending-claude",
+        })
         self.assertEqual(
-            {item["name"] for item in entries},
+            catalog_names,
             {p.parent.parent.name for p in ROOT.glob("plugins/*/.codex-plugin/plugin.json")},
         )
         with tempfile.TemporaryDirectory() as home:
@@ -62,7 +101,7 @@ class MarketplaceTest(unittest.TestCase):
                                check=True, timeout=30)
 
             plugin("marketplace", "add", ROOT)
-            expected = set()
+            expected = {}
             for item in entries:
                 name = item["name"]
                 self.assertEqual(item["source"], {"source": "local", "path": f"./plugins/{name}"})
@@ -77,15 +116,22 @@ class MarketplaceTest(unittest.TestCase):
                 for path in files:
                     header = path.read_text(encoding="utf-8").split("---", 2)[1]
                     skill = next(s[5:].strip() for s in header.splitlines() if s.startswith("name:"))
-                    expected.add(f"{name}:{skill}")
+                    self.assertNotIn(f"{name}:{skill}", expected)
+                    expected[f"{name}:{skill}"] = path
                 plugin("add", f"{name}@{market['name']}")
 
             result = list_skills(home, env)
             self.assertFalse(result["errors"])
-            loaded = {s["name"] for s in result["skills"] if s.get("pluginId") and s["enabled"]}
+            loaded = {s["name"]: Path(s["path"]) for s in result["skills"]
+                      if s.get("pluginId") and s["enabled"]}
             # Some clients additionally convert Claude commands into skills.
             self.assertIn("ed3d-plan-and-execute:starting-a-design-plan", expected)
-            self.assertFalse(expected - loaded, expected - loaded)
+            self.assertFalse(expected.keys() - loaded.keys())
+            for name, source in expected.items():
+                with self.subTest(skill=name):
+                    installed = loaded[name]
+                    self.assertEqual(installed.parts[-3:], source.parts[-3:])
+                    self.assertEqual(installed.read_bytes(), source.read_bytes())
             print(f"Verified {len(expected)} declared skills across {len(entries)} plugins.")
 
 
