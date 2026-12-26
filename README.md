@@ -27,9 +27,40 @@ Install optional plugins with `codex plugin add NAME@ed3d-plugins`.
 | `ed3d-playwright` | Browser skills and a [Playwright MCP server](plugins/ed3d-playwright/.mcp.json) that uses `npx` and allows all hosts |
 | `ed3d-extending-claude` | Guidance for developing Claude Code extensions |
 
-The shared skills retain Claude terminology. Read referenced skills by name, use Codex's planning tools for task lists, and treat named Claude agents as role descriptions. Claude model selection and slash commands have no guaranteed Codex equivalent. The three standalone hook packages and `ed3d-session-reflection` remain Claude-only because they depend on Claude tool events or session files.
+### How the two versions fit together
 
-For maintainers, keep [the Codex catalog](.agents/plugins/marketplace.json) and each `.codex-plugin/plugin.json` in sync with the corresponding Claude package. Run `python3 tests/codex_install.py` to install every entry in a temporary home and verify skill discovery without changing your Codex configuration.
+Codex reads [its own catalog](.agents/plugins/marketplace.json) and each package's `.codex-plugin/plugin.json`. Getting started, planning, delegation and research use `codex-skills/`. House style, Playwright and Claude extension authoring share `skills/`. Keep portable material shared. When a workflow needs different tools or instructions, give that package a complete Codex skill directory and point its manifest there. Keep the package version aligned with the Claude catalog.
+
+The planning skills pass files between stages. A design in `docs/design-plans/` defines acceptance cases such as `export.AC1.1`. Numbered files in `docs/implementation-plans/<design-name>/` carry those IDs into tasks. Execution records verification in `docs/test-plans/<design-name>.md`. The optional project files `.ed3d/design-plan-guidance.md` and `.ed3d/implementation-plan-guidance.md` customize planning.
+
+Use the named skills above if your client also offers converted `source-command-*` entries. Codex works locally by default. Delegation requires authorization and available tools. A local review is labeled self-review. For a separate review, use `$requesting-code-review` with the scope and base revision.
+
+### Packages outside the Codex catalog
+
+The four packages below remain Claude-only. The [Codex hook reference](https://developers.openai.com/codex/hooks) describes the candidate events. These adaptations have yet to be implemented or validated.
+
+| Package | Codex equivalent and remaining work |
+| --- | --- |
+| `ed3d-hook-skill-reinforcement` | A UserPromptSubmit hook could suggest relevant installed skills. Replace the required Claude Skill tool call and check for duplicate reminders. |
+| `ed3d-hook-claudemd-reminder` | A PostToolUse hook for Bash could suggest reviewing AGENTS.md after Git inspection. Replace the Claude librarian reference and test command matching. |
+| `ed3d-hook-security-hardening` | Evaluate PreToolUse for Bash and PostToolUse for apply_patch. The current file check expects a single Write or Edit path. Test multi-file patches, denials and failure behavior with synthetic data before relying on it. |
+| `ed3d-session-reflection` | Start with explicitly selected Codex session exports. The existing reducer reads Claude content blocks. Validate the input format, redact sensitive fields and verify review and export before adding session discovery. |
+
+### Verify the Codex port
+
+Run `python3 tests/codex_install.py` for offline installation and skill checks in a temporary home. It checks native skill links and compares the loaded files to this checkout.
+
+The optional live test uses model quota and runs a small Python task in a temporary Git repository. Use a separate authenticated Codex home to avoid conflicts with an upstream marketplace of the same name. Run these commands in a fresh shell from this checkout.
+
+```sh
+export CODEX_HOME="$(mktemp -d "$HOME/ed3d-test.XXXXXXXX")"
+codex login
+codex plugin marketplace add "$PWD"
+codex plugin add ed3d-plan-and-execute@ed3d-plugins
+python3 -B tests/codex_workflow.py
+```
+
+The live test checks the design, phase file, test plan, failing and passing test runs, and preservation of unrelated work. It runs with subagents disabled. Close the shell to restore your usual Codex home. The test home contains login state, so remove that directory when finished.
 
 ## Original upstream README
 

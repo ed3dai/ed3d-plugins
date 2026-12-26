@@ -12,4 +12,4 @@ Ask what the user wants to accomplish if it isn't clear. Recommend the smallest 
 
 If a plugin is missing, show the command `codex plugin add PLUGIN@ed3d-plugins` with the actual plugin name, assuming the marketplace has been registered. Start a fresh session after installation.
 
-When following shared Claude workflows in Codex, open referenced skills by name, track phases with the available planning tool, and ask clarification questions directly. Treat Claude agent names as role descriptions. Use available delegation tools only when authorized. Otherwise perform the steps locally and identify any independent review still needed. Follow the project's AGENTS.md and the user's instructions.
+Use the installed Codex skills for planning, research and delegation. Prefer the plugin-qualified skill when a name appears twice. Follow AGENTS.md and the user's instructions. Use available delegation tools only when authorized. Otherwise perform the steps locally and identify any independent review still needed. For review alone use `$requesting-code-review` from ed3d-plan-and-execute.
