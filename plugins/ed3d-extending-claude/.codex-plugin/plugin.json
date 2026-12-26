@@ -1,0 +1,6 @@
+{
+  "name": "ed3d-extending-claude",
+  "version": "1.2.0",
+  "description": "Author and maintain Claude Code plugins, skills, agents and project instructions from Codex.",
+  "skills": "./skills/"
+}

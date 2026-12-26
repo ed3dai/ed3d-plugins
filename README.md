@@ -1,4 +1,38 @@
 # ed3d-plugins
+
+This fork supports both Codex and Claude Code. The original author's notes and Claude Code guide follow the Codex instructions below.
+
+## Install in Codex
+
+From the root of this checkout, register the local marketplace and install the planning workflow. Tested with Codex CLI 0.180.0.
+
+```sh
+codex plugin marketplace add "$PWD"
+codex plugin add ed3d-00-getting-started@ed3d-plugins
+codex plugin add ed3d-plan-and-execute@ed3d-plugins
+codex plugin list
+```
+
+Once this fork's default branch contains the marketplace, you can replace the first command with `codex plugin marketplace add Botono/ed3d-plugins`. Use one source per marketplace name. Keep the checkout available if you use a local source.
+
+Start a new session and try `$getting-started` or `$starting-a-design-plan I want to add CSV export to the reports page`. Pass the resulting design file to `$starting-an-implementation-plan`, then give `$executing-an-implementation-plan` the absolute plan directory and working tree paths. Select the plugin-qualified skill if the same name is installed elsewhere.
+
+Install optional plugins with `codex plugin add NAME@ed3d-plugins`.
+
+| Name | What it adds |
+| --- | --- |
+| `ed3d-house-style` | Coding, testing and technical writing conventions |
+| `ed3d-research-agents` | Codebase investigation and web research skills |
+| `ed3d-basic-agents` | Delegation skills and a SessionStart reminder hook. Review the [script](plugins/ed3d-basic-agents/hooks/session-start.sh) before trusting it. |
+| `ed3d-playwright` | Browser skills and a [Playwright MCP server](plugins/ed3d-playwright/.mcp.json) that uses `npx` and allows all hosts |
+| `ed3d-extending-claude` | Guidance for developing Claude Code extensions |
+
+The shared skills retain Claude terminology. Read referenced skills by name, use Codex's planning tools for task lists, and treat named Claude agents as role descriptions. Claude model selection and slash commands have no guaranteed Codex equivalent. The three standalone hook packages and `ed3d-session-reflection` remain Claude-only because they depend on Claude tool events or session files.
+
+For maintainers, keep [the Codex catalog](.agents/plugins/marketplace.json) and each `.codex-plugin/plugin.json` in sync with the corresponding Claude package. Run `python3 tests/codex_install.py` to install every entry in a temporary home and verify skill discovery without changing your Codex configuration.
+
+## Original upstream README
+
 ---
 ## Hi! This repository is no longer maintained. I have moved away from Claude Code as a tool. I might not-so-humbly suggest [Polytoken](https://polytoken.dev), the harness I maintain, as a nice, happy, multi-provider harness for both coding and other tasks.
 

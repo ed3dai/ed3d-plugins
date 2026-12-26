@@ -1,0 +1,6 @@
+{
+  "name": "ed3d-basic-agents",
+  "version": "1.2.0",
+  "description": "Plan task delegation and two-stage parallel work. Includes Claude model guidance for reference.",
+  "skills": "./skills/"
+}

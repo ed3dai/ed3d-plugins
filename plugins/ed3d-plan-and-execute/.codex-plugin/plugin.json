@@ -1,0 +1,6 @@
+{
+  "name": "ed3d-plan-and-execute",
+  "version": "1.12.0",
+  "description": "Turn an idea into a design, a phased implementation plan and reviewed changes. Includes debugging, TDD and verification skills.",
+  "skills": "./skills/"
+}

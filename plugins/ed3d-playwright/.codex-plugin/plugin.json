@@ -1,0 +1,7 @@
+{
+  "name": "ed3d-playwright",
+  "version": "1.1.0",
+  "description": "Debug browser interactions and write Playwright tests with the bundled Playwright MCP server.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

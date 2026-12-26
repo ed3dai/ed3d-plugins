@@ -1,0 +1,6 @@
+{
+  "name": "ed3d-00-getting-started",
+  "version": "1.0.0",
+  "description": "Choose ed3d skills and run the design, planning and implementation workflow in Codex.",
+  "skills": "./codex-skills/"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ed3d-house-style",
+  "version": "1.1.0",
+  "description": "Apply ed3d conventions for Rust, TypeScript, React, PostgreSQL, testing and technical writing.",
+  "skills": "./skills/"
+}

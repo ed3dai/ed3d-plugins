@@ -1,0 +1,92 @@
+{
+  "name": "ed3d-plugins",
+  "interface": {
+    "displayName": "ed3d Plugins"
+  },
+  "plugins": [
+    {
+      "name": "ed3d-00-getting-started",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-00-getting-started"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-plan-and-execute",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-plan-and-execute"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-house-style",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-house-style"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-basic-agents",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-basic-agents"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-research-agents",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-research-agents"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-extending-claude",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-extending-claude"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-playwright",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-playwright"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
