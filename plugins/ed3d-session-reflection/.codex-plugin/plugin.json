@@ -1,0 +1,7 @@
+{
+  "name": "ed3d-session-reflection",
+  "version": "0.3.0",
+  "description": "Review and export selected Codex sessions from local rollout files.",
+  "skills": "./codex-skills/",
+  "hooks": "./codex-hooks/hooks.json"
+}

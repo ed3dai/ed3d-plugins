@@ -42,7 +42,7 @@ class WorkflowTest(unittest.TestCase):
             self.assertFalse(skills["errors"])
             plugin = "ed3d-plan-and-execute"
             paths = {s["name"]: Path(s["path"]) for s in skills["skills"] if s["enabled"]}
-            for skill in (ROOT / "plugins" / plugin / "codex-skills").glob("*/SKILL.md"):
+            for skill in (ROOT / "plugins" / plugin / "codex" / "codex-skills").glob("*/SKILL.md"):
                 name = f"{plugin}:{skill.parent.name}"
                 self.assertIn(name, paths, "Install the local planning plugin first")
                 self.assertEqual(paths[name].read_bytes(), skill.read_bytes(), name)

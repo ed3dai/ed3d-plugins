@@ -8,7 +8,8 @@ Ask what the user wants to accomplish if it isn't clear. Recommend the smallest 
 - For a new feature, use ed3d-plan-and-execute. Start with `$starting-a-design-plan` and the goal. Pass the resulting design path to `$starting-an-implementation-plan`. For `$executing-an-implementation-plan`, supply the plan directory and working tree. Verify the directory contains phase_*.md files and the working tree is a Git repository before starting.
 - For a bug, use `$systematic-debugging` from the same plugin.
 - For coding and testing conventions, use ed3d-house-style. For repository or web research, use ed3d-research-agents. For delegation patterns, use ed3d-basic-agents.
-- For browser work, ed3d-playwright includes an MCP server that requires npx. For authoring Claude Code extensions, use ed3d-extending-claude.
+- For browser work, ed3d-playwright includes an MCP server that requires npx. For Codex extensions and AGENTS.md guidance, use ed3d-extending-codex.
+- For local session reviews and Markdown exports, use ed3d-session-reflection. For optional reminders and secret checks, review the ed3d-hook-agentsmd-reminder, ed3d-hook-skill-reinforcement and ed3d-hook-security-hardening hooks before trusting them.
 
 If a plugin is missing, show the command `codex plugin add PLUGIN@ed3d-plugins` with the actual plugin name, assuming the marketplace has been registered. Start a fresh session after installation.
 

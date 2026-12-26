@@ -1,9 +1,10 @@
-"""Smoke-test the local marketplace with Codex CLI and Python 3.9+."""
+"""Smoke-test the local marketplace with Codex CLI and Python 3.10+."""
 
 import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -17,6 +18,10 @@ def read_json(path):
 
 
 def list_skills(home, env):
+    return inspect_client(home, env, "skills/list")
+
+
+def inspect_client(home, env, method):
     # Ask the same loader used by Codex clients. No model turn is needed.
     with subprocess.Popen(
         ["codex", "app-server"], cwd=home, env=env, text=True,
@@ -38,12 +43,35 @@ def list_skills(home, env):
         try:
             request("initialize", {"clientInfo": {"name": "ed3d-test", "version": "1"}})
             send({"method": "initialized"})
-            return request("skills/list", {"cwds": [home]})["data"][0]
+            return request(method, {"cwds": [home]})["data"][0]
         finally:
             server.terminate()
 
 
+ISOLATED = {"ed3d-00-getting-started", "ed3d-plan-and-execute"}
+HOOKS = {
+    "ed3d-basic-agents": {"sessionStart"},
+    "ed3d-hook-agentsmd-reminder": {"postToolUse"},
+    "ed3d-hook-skill-reinforcement": {"userPromptSubmit"},
+    "ed3d-hook-security-hardening": {"preToolUse", "postToolUse"},
+    "ed3d-session-reflection": {"sessionStart"},
+}
+
+
+def package(name):
+    folder = ROOT / "plugins" / name
+    return folder / "codex" if name in ISOLATED else folder
+
+
 NATIVE_SKILLS = {
+    "ed3d-extending-codex": {
+        "creating-a-plugin", "creating-an-agent", "maintaining-a-marketplace",
+        "maintaining-project-context", "prompt-security-hardening", "testing-skills-with-subagents",
+        "writing-codex-directives", "writing-agents-md-files", "writing-skills",
+    },
+    "ed3d-session-reflection": {
+        "export-session-as-markdown", "review-session", "review-recent-sessions",
+    },
     "ed3d-00-getting-started": {"getting-started"},
     "ed3d-basic-agents": {"using-generic-agents", "doing-a-simple-two-stage-fanout"},
     "ed3d-research-agents": {"investigating-a-codebase", "researching-on-the-internet"},
@@ -61,7 +89,7 @@ class MarketplaceTest(unittest.TestCase):
     def test_native_workflows(self):
         available = set.union(*NATIVE_SKILLS.values())
         for plugin, names in NATIVE_SKILLS.items():
-            folder = ROOT / "plugins" / plugin
+            folder = package(plugin)
             manifest = read_json(folder / ".codex-plugin/plugin.json")
             self.assertEqual(manifest["skills"], "./codex-skills/")
             base = folder / manifest["skills"]
@@ -72,7 +100,7 @@ class MarketplaceTest(unittest.TestCase):
                     body = path.read_text(encoding="utf-8")
                     self.assertTrue(body.startswith(f"---\nname: {name}\ndescription: "))
                     self.assertNotRegex(body, r"AskUserQuestion|TodoWrite|Task(Create|Update|List)|"
-                                              r"subagent_type|<invoke|CLAUDE_PLUGIN_ROOT|/ed3d-")
+                                              r"subagent_type|<invoke|(?i:claude)|/ed3d-")
                     for link in re.findall(r"\.\./[\w-]+/SKILL\.md", body):
                         self.assertTrue((path.parent / link).is_file(), link)
                     for ref in re.findall(r"\$([a-z][a-z-]+)", body):
@@ -86,12 +114,12 @@ class MarketplaceTest(unittest.TestCase):
         self.assertEqual(market["name"], "ed3d-plugins")
         catalog_names = {item["name"] for item in entries}
         self.assertEqual(len(entries), len(catalog_names))
-        self.assertEqual(catalog_names, set(NATIVE_SKILLS) | {
-            "ed3d-house-style", "ed3d-playwright", "ed3d-extending-claude",
+        self.assertEqual(catalog_names, set(NATIVE_SKILLS) | set(HOOKS) | {
+            "ed3d-house-style", "ed3d-playwright",
         })
         self.assertEqual(
             catalog_names,
-            {p.parent.parent.name for p in ROOT.glob("plugins/*/.codex-plugin/plugin.json")},
+            {read_json(p)["name"] for p in ROOT.glob("plugins/**/.codex-plugin/plugin.json")},
         )
         with tempfile.TemporaryDirectory() as home:
             env = dict(os.environ, HOME=home, CODEX_HOME=home)
@@ -104,11 +132,18 @@ class MarketplaceTest(unittest.TestCase):
             expected = {}
             for item in entries:
                 name = item["name"]
-                self.assertEqual(item["source"], {"source": "local", "path": f"./plugins/{name}"})
+                source = "./" + package(name).relative_to(ROOT).as_posix()
+                self.assertEqual(item["source"], {"source": "local", "path": source})
                 folder = ROOT / item["source"]["path"]
                 manifest = read_json(folder / ".codex-plugin/plugin.json")
                 self.assertEqual(manifest["name"], name)
-                self.assertEqual(manifest["version"], versions[name])
+                self.assertEqual(manifest["version"], versions.get(name, "1.0.0"))
+                self.assertNotIn("claude", json.dumps(manifest).lower())
+                self.assertEqual("hooks" in manifest, name in HOOKS)
+                plugin("add", f"{name}@{market['name']}")
+                if "skills" not in manifest:
+                    self.assertIn(name, HOOKS)
+                    continue
                 if "mcpServers" in manifest:
                     self.assertTrue(read_json(folder / manifest["mcpServers"])["mcpServers"])
                 files = list((folder / manifest["skills"]).glob("*/SKILL.md"))
@@ -118,20 +153,39 @@ class MarketplaceTest(unittest.TestCase):
                     skill = next(s[5:].strip() for s in header.splitlines() if s.startswith("name:"))
                     self.assertNotIn(f"{name}:{skill}", expected)
                     expected[f"{name}:{skill}"] = path
-                plugin("add", f"{name}@{market['name']}")
+
+            hooks = inspect_client(home, env, "hooks/list")
+            self.assertFalse(hooks["errors"])
+            actual = []
+            for hook in hooks["hooks"]:
+                if not hook.get("pluginId"):
+                    continue
+                name = hook["pluginId"].split("@")[0]
+                actual.append((name, hook["eventName"]))
+                self.assertTrue(hook["enabled"])
+                command, script = shlex.split(hook["command"])
+                self.assertEqual(command, "python3")
+                installed_root = Path(script).parents[1]
+                if name == "ed3d-hook-security-hardening":
+                    self.assertTrue((installed_root / "hooks/check-bash-secrets.py").is_file())
+                if name == "ed3d-session-reflection":
+                    self.assertTrue((installed_root / "scripts/codex_session.py").is_file())
+                self.assertEqual(Path(script).read_bytes(),
+                                 (package(name) / "codex-hooks/handle.py").read_bytes())
+            self.assertCountEqual(actual, [(p, event) for p in HOOKS for event in HOOKS[p]])
 
             result = list_skills(home, env)
             self.assertFalse(result["errors"])
             loaded = {s["name"]: Path(s["path"]) for s in result["skills"]
                       if s.get("pluginId") and s["enabled"]}
-            # Some clients additionally convert Claude commands into skills.
             self.assertIn("ed3d-plan-and-execute:starting-a-design-plan", expected)
-            self.assertFalse(expected.keys() - loaded.keys())
+            self.assertEqual(expected.keys(), loaded.keys())
             for name, source in expected.items():
                 with self.subTest(skill=name):
                     installed = loaded[name]
                     self.assertEqual(installed.parts[-3:], source.parts[-3:])
                     self.assertEqual(installed.read_bytes(), source.read_bytes())
+                    self.assertNotIn("claude", installed.read_text(encoding="utf-8").lower())
             print(f"Verified {len(expected)} declared skills across {len(entries)} plugins.")
 
 

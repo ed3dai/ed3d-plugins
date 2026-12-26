@@ -1,0 +1,6 @@
+{
+  "name": "ed3d-hook-security-hardening",
+  "version": "1.0.1",
+  "description": "Block likely shell secret exposure and flag sensitive patch destinations.",
+  "hooks": "./codex-hooks/hooks.json"
+}

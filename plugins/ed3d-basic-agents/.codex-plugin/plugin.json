@@ -2,5 +2,6 @@
   "name": "ed3d-basic-agents",
   "version": "1.2.0",
   "description": "Scope Codex delegation, verify worker results and organize two-stage analysis.",
-  "skills": "./codex-skills/"
+  "skills": "./codex-skills/",
+  "hooks": "./codex-hooks/hooks.json"
 }

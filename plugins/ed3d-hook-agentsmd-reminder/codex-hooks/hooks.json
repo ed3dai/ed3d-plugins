@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/codex-hooks/handle.py\"",
+            "timeout": 5
+          }
+        ],
+        "matcher": "^Bash$"
+      }
+    ]
+  }
+}

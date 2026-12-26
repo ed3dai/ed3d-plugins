@@ -1,0 +1,6 @@
+{
+  "name": "ed3d-extending-codex",
+  "version": "1.0.0",
+  "description": "Build Codex plugins, skills, agents, marketplaces and AGENTS.md guidance.",
+  "skills": "./codex-skills/"
+}

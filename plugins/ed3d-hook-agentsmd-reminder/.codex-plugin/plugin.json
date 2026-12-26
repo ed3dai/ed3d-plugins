@@ -1,0 +1,6 @@
+{
+  "name": "ed3d-hook-agentsmd-reminder",
+  "version": "1.0.0",
+  "description": "Suggest checking AGENTS.md when inspecting Git changes.",
+  "hooks": "./codex-hooks/hooks.json"
+}

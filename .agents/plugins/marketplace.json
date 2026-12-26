@@ -8,7 +8,7 @@
       "name": "ed3d-00-getting-started",
       "source": {
         "source": "local",
-        "path": "./plugins/ed3d-00-getting-started"
+        "path": "./plugins/ed3d-00-getting-started/codex"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -20,7 +20,7 @@
       "name": "ed3d-plan-and-execute",
       "source": {
         "source": "local",
-        "path": "./plugins/ed3d-plan-and-execute"
+        "path": "./plugins/ed3d-plan-and-execute/codex"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -65,10 +65,10 @@
       "category": "Developer Tools"
     },
     {
-      "name": "ed3d-extending-claude",
+      "name": "ed3d-playwright",
       "source": {
         "source": "local",
-        "path": "./plugins/ed3d-extending-claude"
+        "path": "./plugins/ed3d-playwright"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -77,10 +77,58 @@
       "category": "Developer Tools"
     },
     {
-      "name": "ed3d-playwright",
+      "name": "ed3d-extending-codex",
       "source": {
         "source": "local",
-        "path": "./plugins/ed3d-playwright"
+        "path": "./plugins/ed3d-extending-codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-hook-agentsmd-reminder",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-hook-agentsmd-reminder"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-hook-skill-reinforcement",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-hook-skill-reinforcement"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-hook-security-hardening",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-hook-security-hardening"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "ed3d-session-reflection",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ed3d-session-reflection"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -23,32 +23,40 @@ Install optional plugins with `codex plugin add NAME@ed3d-plugins`.
 | --- | --- |
 | `ed3d-house-style` | Coding, testing and technical writing conventions |
 | `ed3d-research-agents` | Codebase investigation and web research skills |
-| `ed3d-basic-agents` | Delegation skills and a SessionStart reminder hook. Review the [script](plugins/ed3d-basic-agents/hooks/session-start.sh) before trusting it. |
+| `ed3d-basic-agents` | Delegation skills and a SessionStart reminder hook. Review the [script](plugins/ed3d-basic-agents/codex-hooks/handle.py) before trusting it. |
 | `ed3d-playwright` | Browser skills and a [Playwright MCP server](plugins/ed3d-playwright/.mcp.json) that uses `npx` and allows all hosts |
-| `ed3d-extending-claude` | Guidance for developing Claude Code extensions |
+| `ed3d-extending-codex` | Nine skills for developing Codex extensions and maintaining AGENTS.md |
+| `ed3d-hook-agentsmd-reminder` | Suggests reviewing AGENTS.md after Git status, log or diff commands |
+| `ed3d-hook-skill-reinforcement` | Reminds Codex to consider relevant skills when a prompt arrives |
+| `ed3d-hook-security-hardening` | Checks shell commands for likely secret exposure and flags sensitive patch destinations |
+| `ed3d-session-reflection` | Reviews selected local sessions and exports visible conversation text to Markdown |
+
+### Codex hooks and session privacy
+
+Use Python 3.10 or newer for the full suite. Review the `codex-hooks/` scripts and approve the hooks you want in Codex's `/hooks` interface. Installation alone does not establish trust. If you previously installed upstream packages, check for stale entries and duplicate hooks. The Codex versions of the extension guide and project reminder have distinct names. Run these commands to install both.
+
+```sh
+codex plugin add ed3d-extending-codex@ed3d-plugins
+codex plugin add ed3d-hook-agentsmd-reminder@ed3d-plugins
+```
+
+Try `$writing-agents-md-files` or `$maintaining-project-context`. The [AGENTS.md guide](https://developers.openai.com/codex/guides/agents-md) explains how Codex discovers project instructions.
+
+The security hook denies detected Bash commands, including patterns that would otherwise need an approval prompt. The [Codex hook reference](https://developers.openai.com/codex/hooks) documents the unsupported ask decision. The patch reminder runs after an edit. These heuristics can miss sensitive operations or flag legitimate commands. Keep normal sandbox and credential controls in place.
+
+For session reflection use `$review-session`, `$review-recent-sessions` or `$export-session-as-markdown`. The startup hook supplies a transcript path when available. You can also specify a local Codex rollout JSONL file. Recent reviews default to five sessions started in the exact working directory under the active Codex home's sessions folder. Reviews send selected text to the model. The local exporter selects user and assistant message text, skips tool output and reasoning, masks common credentials and refuses to overwrite files. Inspect exports for sensitive data before sharing.
 
 ### How the two versions fit together
 
-Codex reads [its own catalog](.agents/plugins/marketplace.json) and each package's `.codex-plugin/plugin.json`. Getting started, planning, delegation and research use `codex-skills/`. House style, Playwright and Claude extension authoring share `skills/`. Keep portable material shared. When a workflow needs different tools or instructions, give that package a complete Codex skill directory and point its manifest there. Keep the package version aligned with the Claude catalog.
+Codex reads [its own catalog](.agents/plugins/marketplace.json). Each source directory contains a `.codex-plugin/plugin.json`. Planning and getting started have isolated `codex/` roots to prevent automatic command imports. Other packages use explicit `codex-skills/` or `codex-hooks/` paths when their behavior differs. House style and Playwright share portable skills. Keep matching package versions aligned. Codex-only packages have their own release versions.
 
 The planning skills pass files between stages. A design in `docs/design-plans/` defines acceptance cases such as `export.AC1.1`. Numbered files in `docs/implementation-plans/<design-name>/` carry those IDs into tasks. Execution records verification in `docs/test-plans/<design-name>.md`. The optional project files `.ed3d/design-plan-guidance.md` and `.ed3d/implementation-plan-guidance.md` customize planning.
 
-Use the named skills above if your client also offers converted `source-command-*` entries. Codex works locally by default. Delegation requires authorization and available tools. A local review is labeled self-review. For a separate review, use `$requesting-code-review` with the scope and base revision.
-
-### Packages outside the Codex catalog
-
-The four packages below remain Claude-only. The [Codex hook reference](https://developers.openai.com/codex/hooks) describes the candidate events. These adaptations have yet to be implemented or validated.
-
-| Package | Codex equivalent and remaining work |
-| --- | --- |
-| `ed3d-hook-skill-reinforcement` | A UserPromptSubmit hook could suggest relevant installed skills. Replace the required Claude Skill tool call and check for duplicate reminders. |
-| `ed3d-hook-claudemd-reminder` | A PostToolUse hook for Bash could suggest reviewing AGENTS.md after Git inspection. Replace the Claude librarian reference and test command matching. |
-| `ed3d-hook-security-hardening` | Evaluate PreToolUse for Bash and PostToolUse for apply_patch. The current file check expects a single Write or Edit path. Test multi-file patches, denials and failure behavior with synthetic data before relying on it. |
-| `ed3d-session-reflection` | Start with explicitly selected Codex session exports. The existing reducer reads Claude content blocks. Validate the input format, redact sensitive fields and verify review and export before adding session discovery. |
+Codex works locally by default. Delegation requires authorization and available tools. A local review is labeled self-review. For a separate review, use `$requesting-code-review` with the scope and base revision.
 
 ### Verify the Codex port
 
-Run `python3 tests/codex_install.py` for offline installation and skill checks in a temporary home. It checks native skill links and compares the loaded files to this checkout.
+Run `python3 -B tests/codex_install.py` to install every plugin in a temporary home, check skill contents and verify hook discovery. Run `python3 -B tests/codex_runtime.py` for synthetic hook events and session export checks. Neither command requires a model turn.
 
 The optional live test uses model quota and runs a small Python task in a temporary Git repository. Use a separate authenticated Codex home to avoid conflicts with an upstream marketplace of the same name. Run these commands in a fresh shell from this checkout.
 

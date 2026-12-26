@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/codex-hooks/handle.py\"",
+            "timeout": 5
+          }
+        ],
+        "matcher": "^Bash$"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/codex-hooks/handle.py\"",
+            "timeout": 5
+          }
+        ],
+        "matcher": "^apply_patch$"
+      }
+    ]
+  }
+}
